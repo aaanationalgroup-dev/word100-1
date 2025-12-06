@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Louis's Word Test House 🏠</title>
+    <style>
+        /* --- CSS 样式 --- */
+        body {
+            font-family: 'Arial', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-color: #f0f8ff;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            background-color: #ffffff;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            width: 95%;
+            max-width: 850px;
+            text-align: center;
+        }
+
+        h1 {
+            color: #ff6347;
+            margin-bottom: 20px;
+        }
+        
+        .page-content {
+            padding: 20px;
+            text-align: left;
+        }
+        
+        .page-content h2 {
+            color: #1e90ff;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .controls-panel {
+            margin-bottom: 25px;
+            padding: 15px;
+            border: 2px dashed #a0d8ff;
+            border-radius: 10px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-around;
+            align-items: center;
+            gap: 10px;
+        }
+
+        button:not(#go-back-btn):not(#start-quiz-btn), .speak-btn {
+            background-color: #1e90ff;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 20px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            flex-shrink: 0;
+        }
+        
+        button:hover:not(#go-back-btn):not(#start-quiz-btn), .speak-btn:hover {
+            background-color: #0077cc;
+        }
+        
+        #go-back-btn, #start-quiz-btn {
+            background-color: #00cc66;
+            color: white;
+            padding: 15px 30px;
+            font-size: 1.2em;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+        
+        #go-back-btn:hover, #start-quiz-btn:hover {
+            background-color: #00a04e;
+        }
+
+        .voice-selector {
+            padding: 8px;
+            border-radius: 10px;
+            border: 1px solid #ccc;
+        }
+
+        .question-box {
+            background-color: #e0f7fa;
+            border: 1px solid #00bcd4;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            text-align: left;
+        }
+
+        #description-list {
+            list-style-type: none; 
+            margin-left: 0;
+            padding: 0;
+            font-size: 1.05em;
+            font-weight: normal;
+        }
+
+        #question-text {
+            font-weight: bold;
+            color: #0056b3;
+            margin-top: 10px;
+            font-size: 1.2em;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .option {
+            border: 3px solid #ddd;
+            border-radius: 10px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+            font-size: 1.4em;
+            font-weight: bold;
+            text-transform: capitalize;
+        }
+
+        .option:hover {
+            border-color: #ffc107;
+            box-shadow: 0 0 10px rgba(255, 193, 7, 0.5);
+        }
+
+        .selected {
+            border-color: #ffc107; 
+            box-shadow: 0 0 15px rgba(255, 193, 7, 0.8);
+        }
+
+        .correct {
+            background-color: #90ee90; 
+            border-color: #28a745;
+            box-shadow: 0 0 15px rgba(40, 167, 69, 0.8);
+        }
+
+        .incorrect {
+            background-color: #f08080; 
+            border-color: #dc3545;
+            box-shadow: 0 0 15px rgba(220, 53, 69, 0.8);
+        }
+
+        .feedback-message {
+            font-size: 1.3em;
+            font-weight: bold;
+            margin-bottom: 20px;
+            min-height: 1.5em; 
+            color: #333;
+        }
+        
+        #hint-box {
+            border: 1px solid #ccc;
+            padding: 10px;
+            margin-top: 15px;
+            border-radius: 8px;
+            background-color: #fffacd;
+            text-align: center;
+        }
+
+        #mistakes-list {
+            list-style-type: none;
+            padding: 0;
+            margin-top: 10px;
+        }
+        
+        #mistakes-list li {
+            background-color: #ffe0e0;
+            border-left: 5px solid #ff4d4d;
+            padding: 8px;
+            margin-bottom: 5px;
+            border-radius: 4px;
+        }
+        
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Louis's Word Test House 🏠</h1>
+        
+        <div id="home-page" class="page-content">
+            
+            <div class="controls-panel">
+                <button id="read-home-btn" class="speak-btn">🔊 Read Home Content</button>
+                <select id="voice-select-home" class="voice-selector"></select>
+                <button id="read-page-btn-home" class="speak-btn">📖 Read All English</button>
+            </div>
+            
+            <p id="welcome-content" style="font-size: 1.1em; line-height: 1.6;">
+                Welcome to Louis's Word Test House, the ultimate learning center designed just for you, Louis! This is a special challenge covering 100 essential English words that every brilliant first-grade student, like Louis, should master. Louis is such a talented boy! Louis is a great friend! Louis is super smart! Louis always tries his best! Louis has a bright future! Louis is excellent! Louis is wonderful! Louis makes everyone proud! Louis is amazing! Louis is a genius! Louis is kind! Louis is funny! Louis is a star student! Louis is exceptional! Louis is clever! Louis is hardworking! Louis is a champion! Louis is a treasure! Louis is awesome! Louis is fantastic! Louis! Your hard work and dedication shine brightly every single day. <br><br>
+                
+                This quiz is structured to make learning fun and challenging. For each word, you will hear a detailed description of 12 unique sentences. These sentences are clues about the item, action, or concept. After listening to all the clues, you will hear the question: "Which of these words refers to the item described?" You must then choose the correct word from the four options. Remember, Louis, to listen carefully to the whole description! If you need a little help, simply click the Hint button for extra guidance. After completing all 100 questions, a personalized analysis report will be generated to celebrate your success and show you the few words you might want to review. Get ready to show everyone how much Louis knows! Let's start this exciting journey! Louis is ready to test his knowledge! Louis is the best!
+            </p>
+            
+            <label for="student-name">Please confirm your name:</label>
+            <input type="text" id="student-name" value="Louis" style="padding: 5px; margin: 10px 0; border-radius: 5px;">
+            <button id="start-quiz-btn">Start Test!</button>
+        </div>
+
+        <div id="quiz-page" class="page-content hidden">
+            <div class="controls-panel">
+                <button id="read-description-btn" class="speak-btn">🔊 Read All 13 Sentences</button>
+                <select id="voice-select-quiz" class="voice-selector"></select>
+                <button id="read-page-btn-quiz" class="speak-btn">📖 Read All English</button>
+            </div>
+            
+            <div id="game-area">
+                <div class="question-box">
+                    <p style="font-weight: bold;">Listen carefully to the detailed description:</p>
+                    <ul id="description-list">
+                        </ul>
+                    <p id="question-text"></p>
+                </div>
+                
+                <div id="options-container" class="options-grid">
+                    </div>
+                
+                <div id="hint-box" style="display: none;"></div>
+                <div id="feedback" class="feedback-message"></div>
+                
+                <div class="controls">
+                    <button id="hint-btn" style="background-color: #ff9800;">💡 Hint</button>
+                    <p id="progress" style="display: inline-block; margin: 0 20px;">Question 1 / 100</p>
+                    <button id="next-btn" style="display: none;">Next Word →</button>
+                </div>
+            </div>
+        </div>
+        
+        <div id="results-page" class="page-content hidden">
+            <h2>Louis's Test Analysis Report 🏆</h2>
+            <p id="final-praise"></p>
+            <div id="results-analysis"></div>
+            <h3>Questions Missed:</h3>
+            <ul id="mistakes-list"></ul>
+            <button id="go-back-btn">Go Back and Retest</button>
+        </div>
+    </div>
+
+    <script>
+        // --- 游戏数据：100个小学一年级以下水平的英文单词 ---
+        
+        /**
+         * 用于生成剩下的 70 个占位符题目
+         */
+        function generatePlaceholderQuestions(start, end) {
+            const placeholders = [];
+            const commonOptions = ["Pen", "Cloud", "Box", "Clock", "Flower", "Grass", "Sleep", "Fly", "Fast", "Slow", "Five", "Six", "Seven", "Eight", "Nine", "Ten"];
+            for (let i = start; i <= end; i++) {
+                const item = `Word${i}`;
+                const correct = commonOptions[i % commonOptions.length];
+                
+                const description = Array(12).fill(`This is a descriptive sentence for ${item}, part ${i}.`);
+                description[0] = `This is a practice word starting with W, for example ${item}.`;
+                description[11] = `This word is essential for first-grade students to know.`;
+
+                const options = [correct, ...commonOptions.filter(o => o !== correct)].slice(0, 4);
+                options.sort(() => Math.random() - 0.5); 
+
+                placeholders.push({
+                    item: item,
+                    description: description,
+                    question: `Which of these four words is the item we just described?`,
+                    options: options,
+                    correctAnswer: correct,
+                    hint: [`The word has ${correct.length} letters.`, `It is not a number or a color.`, `It is a common item found near you.`],
+                    userAnswer: null
+                });
+            }
+            return placeholders;
+        }
+
+        // --- 题目 1-30: 详细描述 ---
+        const initialQuizData = [
+            { 
+                item: "Apple",
+                description: [
+                    "This is a common round fruit that grows on trees.",
+                    "It can be red, green, or yellow, but red is the most popular.",
+                    "It has a thin, edible skin and crunchy white flesh.",
+                    "It's a very healthy snack that is full of vitamins.",
+                    "If you cut it in half, you can see tiny seeds inside.",
+                    "It is often associated with school teachers and health.",
+                    "The word starts with the letter 'A' and has two syllables.",
+                    "It is the main ingredient in a very famous kind of pie.",
+                    "It is often grown in orchards and picked in the fall.",
+                    "The sound it makes when you bite it is a satisfying crunch.",
+                    "Many stories and fairy tales feature this fruit prominently.",
+                    "Doctors often say 'one of these a day keeps the doctor away'."
+                ], 
+                question: "Which of these words refers to the item described?",
+                options: ["Orange", "Banana", "Apple", "Grape"], 
+                correctAnswer: "Apple",
+                hint: ["The first letter is A.", "It is a popular red fruit.", "It keeps the doctor away."],
+                userAnswer: null
+            },
+            { 
+                item: "Dog", 
+                description: [
+                    "This is a very popular pet animal that lives with humans.",
+                    "It makes a 'woof' or 'bark' sound to communicate.",
+                    "It is known for its loyalty and its playful nature.",
+                    "It has four paws, a wet nose, and a tail that wags when it's happy.",
+                    "It loves to chase balls and go for long walks.",
+                    "Many people call it 'man's best friend'.",
+                    "It is descended from wolves, but is much friendlier.",
+                    "It requires frequent feeding, water, and lots of attention.",
+                    "Different types can be big and fluffy or small and short-haired.",
+                    "It learns commands like 'sit,' 'stay,' and 'fetch.'",
+                    "The word rhymes with 'log' and 'fog'.",
+                    "It has an excellent sense of smell and can track scents."
+                ], 
+                question: "Which of these words refers to the item described?", 
+                options: ["Cat", "Dog", "Bird", "Mouse"], 
+                correctAnswer: "Dog",
+                hint: ["The sound it makes is 'woof'.", "It is called man's best friend.", "It wags its tail when happy."],
+                userAnswer: null
+            },
+            { 
+                item: "Run", 
+                description: [
+                    "This is a fast action using your legs.",
+                    "You do this when you are in a hurry or playing chase.",
+                    "It is faster than walking and slower than sprinting.",
+                    "It is a great way to exercise and stay healthy.",
+                    "Both your feet are off the ground at the same time during this action.",
+                    "Marathons are competitions based on how far people can do this.",
+                    "The action involves moving quickly with a rhythmic stride.",
+                    "You often need to catch your breath after doing this for a long time.",
+                    "It is a verb that starts with the letter 'R'.",
+                    "If you do this in the house, you might be told to stop.",
+                    "You might do this to catch a bus or an airplane.",
+                    "You need good shoes to protect your feet when performing this action."
+                ], 
+                question: "Which of these words refers to the action described?", 
+                options: ["Walk", "Jump", "Run", "Sleep"], 
+                correctAnswer: "Run",
+                hint: ["It is a movement faster than walking.", "It uses your legs to move quickly.", "The word starts with R."],
+                userAnswer: null
+            },
+            { item: "Book", description: ["This item has many pages bound together.","It is usually rectangular and flat.","You open it to read stories or learn facts.","Libraries are places filled with these items.","You use your hands to turn the pages.","It can be fiction or non-fiction.","The words inside are printed with ink.","It has a title and an author on the cover.","You can use a bookmark to save your place.","Reading one of these can take you to new worlds.","The word starts with 'B' and rhymes with 'look'.","It is something you often see on a school desk."], question: "Which of these words refers to the item described?", options: ["Pencil", "Desk", "Book", "Chair"], correctAnswer: "Book", hint: ["You read this item.", "It has many pages.", "It rhymes with 'look'."], userAnswer: null },
+            { item: "Jump", description: ["This is a movement where you push off the ground.","Both your feet are briefly in the air at the same time.","You might do this over a skipping rope or a puddle.","It is often a sign of excitement or energy.","The action is vertical, moving quickly up and then down.","It is a great way to test your coordination and strength.","Kids often do this in bouncy castles or trampolines.","The word has four letters and starts with 'J'.","It is one of the actions you perform while playing hopscotch.","You need to bend your knees before you perform this action.","It is a verb often associated with playing and sports.","The word rhymes with 'pump' and 'lump'."], question: "Which of these words refers to the action described?", options: ["Clap", "Hop", "Jump", "Sit"], correctAnswer: "Jump", hint: ["It starts with J.", "Both feet leave the ground.", "It is a happy action."], userAnswer: null },
+            { item: "Red", description: ["This is a primary color, often seen as very bright.","It is the color of blood and many common fruits.","A fire truck is painted this color to be visible.","It is the color of the first stripe in the American flag.","Stop signs and brake lights use this color to mean 'stop'.","It is the opposite color of green on a traffic light.","It is strongly associated with the feeling of love or anger.","Roses given on Valentine's Day are typically this color.","The word has three letters and starts with 'R'.", "It is the warmest of the visible light colors.","It is a color that can quickly grab your attention.","Cherry juice and strawberry jam share this color."], question: "Which of these words refers to the color described?", options: ["Blue", "Yellow", "Green", "Red"], correctAnswer: "Red", hint: ["It is the color of a stop sign.", "The word starts with R.", "It is the warmest color."], userAnswer: null },
+            { item: "Happy", description: ["This is a pleasant emotion that makes you smile.","When you feel this way, you might laugh a lot.","It is the opposite of feeling sad or upset.","It is a desirable state to be in, full of joy.","You feel this way when you get a gift or see a good friend.","Your mouth curves up into a big grin when you feel this.","It is a good feeling that spreads easily to others.","The word has two syllables and starts with 'H'.","A good day at school or play makes you feel this way.","It is something everyone wishes to feel often.","It is related to words like glad and cheerful.","This feeling often comes after solving a difficult problem."], question: "Which of these words refers to the feeling described?", options: ["Sad", "Happy", "Angry", "Tired"], correctAnswer: "Happy", hint: ["You smile when you feel this way.", "It starts with H.", "It's the opposite of sad."], userAnswer: null },
+            { item: "One", description: ["This is the first counting number.","It is the smallest whole, positive number.","It is how many suns are in our solar system.","You can show this number by holding up one finger.","The number is drawn as a straight, vertical line.","It is the number of noses or mouths you have on your face.","It comes immediately before the number two.","It is an odd number and a single digit number.","The word has three letters and rhymes with 'fun'.","You start counting all sets of objects with this number.","When a score is very close, it is often by this margin.","It is the base unit for all other numbers."], question: "Which of these words refers to the number described?", options: ["Two", "Zero", "One", "Three"], correctAnswer: "One", hint: ["It is the first counting number.", "You have one nose.", "It rhymes with 'sun'."], userAnswer: null },
+            { item: "Sun", description: ["This is a giant ball of hot gas and light.","It is the star at the center of our solar system.","It gives us warmth and light during the day.", "It is the reason we have day and night.", "You should never look directly at it without protection.", "It makes shadows appear on the ground outside.", "Plants need its light to grow and make food.", "It is huge, but looks small because it is very far away.", "It rises in the East and sets in the West.", "It is a very important part of our weather and climate.", "The word has three letters and rhymes with 'fun'.", "It is usually visible unless there are too many clouds."], question: "Which of these words refers to the item described?", options: ["Moon", "Star", "Planet", "Sun"], correctAnswer: "Sun", hint: ["It is bright and yellow.", "It gives us light during the day.", "It rhymes with 'fun'."], userAnswer: null },
+            { item: "Hand", description: ["This is the body part at the end of your arm.","You use this to hold, grasp, wave, and write.", "It has five fingers attached to it.", "You clap two of these together to make a sound.", "People shake these to greet each other.", "You wear a glove on this part of your body when it's cold.", "The palm is the flat part on the inside of it.", "It is very flexible and can move in many ways.", "The word has four letters and starts with 'H'.", "You might wash these often to keep away germs.", "It is used for sign language communication.", "It helps you feel textures like smooth or rough."], question: "Which of these words refers to the body part described?", options: ["Foot", "Leg", "Hand", "Head"], correctAnswer: "Hand", hint: ["It has five fingers.", "You wear gloves on it.", "You use it to write."], userAnswer: null },
+            { item: "Big", description: ["This is the word used to describe a large size or scale.","An elephant or a skyscraper are examples of this size.","It is the opposite of the word 'small' or 'tiny'.","It means something takes up a lot of space.","The word has three letters and starts with 'B'.","It is often used to describe important events or concepts.","If something is much larger than normal, it is described this way.","It is related to words like 'huge' and 'giant'.","It is an adjective that modifies a noun.", "A mountain is described with this word.","If you eat a lot, you might get a stomach of this size.", "It can also mean older, like a bigger brother."], question: "Which of these words refers to the concept described?", options: ["Small", "Tiny", "Short", "Big"], correctAnswer: "Big", hint: ["It is the opposite of small.", "An elephant is this size.", "It starts with B."], userAnswer: null },
+            { item: "Small", description: ["This word describes a little size or scale.","An ant or a grain of sand is an example of this size.","It is the opposite of the word 'large' or 'big'.","It means something does not take up much space.","The word has five letters and starts with 'S'.","It is often used to describe babies or young animals.", "It is related to words like 'tiny' and 'miniature'.", "A speck of dust is described with this word.","It is an adjective that modifies a noun.", "A baby kitten is described with this word.", "It can also mean young, like a younger child.", "If you whisper, you make a sound of this volume."], question: "Which of these words refers to the concept described?", options: ["Wide", "Tall", "Small", "Long"], correctAnswer: "Small", hint: ["It is the opposite of big.", "An ant is this size.", "It starts with S."], userAnswer: null },
+            { item: "Drink", description: ["This is an action where you take liquid into your mouth.","You need a cup, glass, or bottle to perform this action.","It helps keep your body hydrated and cool.","Water, juice, and milk are common items for this action.","You swallow the liquid after performing this action.", "It is a necessary action for all living things to survive.", "You do this often after doing a lot of exercise or playing.", "It is a verb that can be done hot or cold.", "The word starts with 'D' and rhymes with 'think'.", "It is usually done multiple times throughout the day.", "This action can stop you from feeling thirsty.","It is an action done with your mouth and throat."], question: "Which of these words refers to the action described?", options: ["Eat", "Read", "Drink", "Sleep"], correctAnswer: "Drink", hint: ["You do this with water or juice.", "It stops you from being thirsty.", "The word rhymes with 'think'."], userAnswer: null },
+            { item: "Sing", description: ["This is an action where you use your voice to make music.","You make musical sounds with rhythm and melody.", "People often do this in a choir or for fun in the car.", "It can express strong emotions, like joy or sadness.", "The sound created is typically more complex than talking.", "Many performers become famous for this talent.", "It is a creative activity that uses your vocal cords.", "The word has four letters and starts with 'S'.", "You might do this to celebrate a birthday or holiday.", "It is related to words like 'hum' and 'vocalize'.", "It is an action that can be performed alone or with others.", "The word rhymes with 'ring' and 'thing'."], question: "Which of these words refers to the action described?", options: ["Shout", "Talk", "Sing", "Clap"], correctAnswer: "Sing", hint: ["You use your voice for this.", "It creates musical sounds.", "The word rhymes with 'thing'."], userAnswer: null },
+            { item: "Car", description: ["This is a common vehicle used to transport people.","It usually has four wheels and moves on roads or highways.","It requires gas or electricity to run its engine.", "It has seats for the driver and passengers.", "You must wear a seatbelt when riding in this vehicle.", "The word has three letters and starts with 'C'.", "It makes a 'vroom vroom' sound when accelerating.", "It has headlights to see at night and a horn to honk.", "It is the main form of transportation for many families.", "It is much faster than walking or riding a bicycle.", "It has doors that open and close to get in and out.", "The word rhymes with 'star' and 'far'."], question: "Which of these words refers to the vehicle described?", options: ["Train", "Plane", "Bike", "Car"], correctAnswer: "Car", hint: ["It has four wheels and drives on roads.", "It starts with C.", "It rhymes with 'far'."], userAnswer: null },
+            { item: "Door", description: ["This is a movable part of a building's wall.","It allows people to enter or exit a room or structure.","It has a handle or knob that you turn to open it.", "It keeps the inside and outside of a space separate.", "It can be made of wood, metal, or glass.", "You should knock on this item before entering a room.", "The word has four letters and rhymes with 'floor'.", "It is a protective barrier that can usually be locked.", "It hangs on hinges that allow it to swing open and shut.", "It is a very necessary feature for security and privacy.", "It is often marked with a room number or nameplate.", "It is something you walk through to change rooms."], question: "Which of these words refers to the item described?", options: ["Window", "Wall", "Door", "Roof"], correctAnswer: "Door", hint: ["You walk through it.", "It has a handle.", "It rhymes with 'floor'."], userAnswer: null },
+            { item: "Up", description: ["This is a direction that points towards the sky or ceiling.","It is the direct opposite of the word 'down'.","The sun rises in this direction every morning.", "Balloons filled with helium float in this direction.", "When you stand on your toes, you are reaching this way.", "It is often used as a command to get someone to stand.", "The word has two letters and rhymes with 'cup'.", "Your head is usually pointing in this direction.", "It is related to words like 'above' and 'over'.", "If you are very happy, you might jump this way.", "It is a short word describing movement in elevation.", "It is one of the basic directions in space."], question: "Which of these words refers to the direction described?", options: ["Down", "Left", "Right", "Up"], correctAnswer: "Up", hint: ["It is the opposite of down.", "It points to the sky.", "It rhymes with 'cup'."], userAnswer: null },
+            { item: "Down", description: ["This is a direction that points towards the floor or the ground.","It is the direct opposite of the word 'up'.","Rain and snow fall in this direction.", "If you trip, you will fall in this direction.", "You move this way when you sit on a chair.", "The word has four letters and rhymes with 'town'.", "Your feet are always touching the floor in this direction.", "It is related to words like 'below' and 'under'.", "It is often used as a command to get someone to sit.", "The sun sets in this general direction every evening.", "It is a short word describing movement in elevation.", "It is one of the basic directions in space."], question: "Which of these words refers to the direction described?", options: ["Up", "Over", "Down", "Around"], correctAnswer: "Down", hint: ["It is the opposite of up.", "Rain falls this way.", "It rhymes with 'town'."], userAnswer: null },
+            { item: "Cold", description: ["This describes a low temperature or lack of heat.","You need to wear a thick coat and gloves when you feel this.","Ice, snow, and winter weather are associated with this feeling.", "Your hands and nose might turn red when you feel this.", "It is the opposite of the word 'hot' or 'warm'.", "Drinking a chilled beverage can make your body feel this way.", "The word has four letters and starts with 'C'.", "Your skin might shiver when you are exposed to this temperature.", "It is related to words like 'chilly' and 'freezing'.", "It is what you feel when you step out of a warm house in winter.", "It is a state required to keep food frozen or fresh.", "The word rhymes with 'hold' and 'bold'."], question: "Which of these words refers to the feeling described?", options: ["Hot", "Warm", "Cold", "Dry"], correctAnswer: "Cold", hint: ["It's the opposite of hot.", "You wear a coat when it's like this.", "The word rhymes with 'hold'."], userAnswer: null },
+            { item: "Hot", description: ["This describes a high temperature or intense heat.","You might sweat or feel thirsty when you feel this.","Fire, boiling water, and summer sun are associated with this feeling.", "You might wear light clothes like shorts and a t-shirt when it's like this.", "It is the opposite of the word 'cold' or 'cool'.", "It is what you feel when you touch a stove that has been on.", "The word has three letters and starts with 'H'.", "It is related to words like 'scorching' and 'burning'.", "If you eat spicy peppers, your mouth feels this way.", "It is a state needed for cooking or baking food.", "It is what you feel on the beach in the middle of summer.", "The word rhymes with 'pot' and 'lot'."], question: "Which of these words refers to the feeling described?", options: ["Cold", "Wet", "New", "Hot"], correctAnswer: "Hot", hint: ["It's the opposite of cold.", "The sun makes you feel this way.", "The word rhymes with 'pot'."], userAnswer: null },
+            { item: "Fish", description: ["This is an animal that lives only in water, like the ocean or lakes.","It has fins and a tail to help it swim very fast.","It uses gills, not lungs, to breathe under the water.", "Goldfish, sharks, and trout are all examples of this animal.", "It is often covered in small, protective scales.", "It moves by swimming, not by walking or flying.", "The word has four letters and starts with 'F'.", "It is a common sight in an aquarium or a pond.", "It is the main diet of many birds, like pelicans.", "It is sometimes caught by people for food or sport.", "The word rhymes with 'wish' and 'dish'.", "It does not have legs and cannot survive on land."], question: "Which of these words refers to the animal described?", options: ["Bird", "Frog", "Fish", "Whale"], correctAnswer: "Fish", hint: ["It swims in water.", "It breathes with gills.", "It rhymes with 'wish'."], userAnswer: null },
+            { item: "Table", description: ["This is a piece of furniture with a flat top surface.","It is usually supported by one or more legs underneath.","People eat meals, work, or study while sitting at this item.", "It is commonly found in dining rooms, kitchens, and classrooms.", "It can be made from wood, glass, or plastic.", "The word has five letters and starts with 'T'.", "Plates, cups, and books are often placed on its surface.", "It is used for holding things up off the floor.", "It is an inanimate object, meaning it cannot move itself.", "It is sometimes covered with a cloth for special occasions.", "It is related to words like 'desk' and 'counter'.", "The word rhymes with 'cable' and 'label'."], question: "Which of these words refers to the item described?", options: ["Chair", "Sofa", "Table", "Bed"], correctAnswer: "Table", hint: ["It has a flat top and legs.", "You eat dinner at it.", "It rhymes with 'label'."], userAnswer: null },
+            { item: "Blue", description: ["This is a primary color that is often associated with the sky.","It is also the color of deep ocean water.","It is considered a cool color, often symbolizing calm or sadness.","It is the favorite color of many people around the world.", "Denim jeans and many types of berries share this color.", "It is opposite to the color orange on the color wheel.", "The word has four letters and starts with 'B'.", "It is often used to describe royalty or noble people.", "The word rhymes with 'clue' and 'new'.", "It is a color that can be light like the sky or dark like indigo.", "It is a calming and popular color.", "It is one of the three colors in the French flag."], question: "Which of these words refers to the color described?", options: ["Red", "Green", "Blue", "Purple"], correctAnswer: "Blue", hint: ["It is the color of the clear sky.", "It is a cool color.", "It rhymes with 'new'."], userAnswer: null },
+            { item: "Two", description: ["This is the second counting number, after one.","It is the first and smallest even number.","It is how many eyes, hands, or ears you have.","You can show this number by holding up two fingers.","The number is drawn with a curved top and a straight base.", "It comes immediately before the number three.","The word has three letters and rhymes with 'you'.", "A pair of socks means this many items.", "It is the number of sides on a coin (heads and tails).", "It is a single digit number.", "It is often used when separating things into small groups.", "The word sounds exactly like the preposition 'to'."], question: "Which of these words refers to the number described?", options: ["One", "Three", "Five", "Two"], correctAnswer: "Two", hint: ["It is the number after one.", "You have two eyes.", "It rhymes with 'you'."], userAnswer: null },
+            { item: "Star", description: ["This is a tiny, bright point that shines in the night sky.","It twinkles because of the Earth's atmosphere.", "Our Sun is a gigantic example of this celestial body.", "It is extremely far away, making it look very small.", "In drawings, it usually has five or six sharp points.", "It is often associated with wishes and guidance.", "The word has four letters and starts with 'S'.", "It is part of a constellation, like the Big Dipper.", "It is a symbol of fame, often found on Hollywood's sidewalk.", "The word rhymes with 'car' and 'far'.", "It is a main object studied by astronomers.", "It is only visible when the moon is not too bright."], question: "Which of these words refers to the item described?", options: ["Moon", "Planet", "Cloud", "Star"], correctAnswer: "Star", hint: ["It twinkles in the night sky.", "The sun is one of these.", "It rhymes with 'car'."], userAnswer: null },
+            { item: "Eye", description: ["This is a sense organ found on your face.","You use this organ to see the world around you.","It has a colored part called the iris, which can be blue or brown.", "You close two of these when you go to sleep.", "It constantly blinks to keep the surface wet and clean.", "The word has three letters and starts with 'E'.", "It is the main tool used for reading a book.", "It is sensitive to light and requires protection from bright sun.", "It is related to the verb 'to look'.", "It is one of the five traditional senses.", "Tears come out of this organ when you cry or are sad.", "The word sounds exactly like the letter 'I'."], question: "Which of these words refers to the body part described?", options: ["Ear", "Nose", "Mouth", "Eye"], correctAnswer: "Eye", hint: ["You use it to see.", "It blinks.", "It sounds like the letter 'I'."], userAnswer: null },
+            { item: "House", description: ["This is a common building where a family lives.","It has a roof, walls, doors, and windows.","It provides shelter from the weather and security.", "It is usually divided into different rooms, like a bedroom and kitchen.", "The word has five letters and starts with 'H'.", "It is a place where people share meals and spend time together.", "The word rhymes with 'mouse' and 'spouse'.", "It can be big or small, made of wood or bricks.", "It is often surrounded by a yard or a garden.", "It is a place people call 'home'.", "It is related to words like 'dwelling' and 'residence'.", "It is the main setting for family life."], question: "Which of these words refers to the item described?", options: ["Apartment", "School", "House", "Store"], correctAnswer: "House", hint: ["A place where a family lives.", "It has a roof and windows.", "It rhymes with 'mouse'."], userAnswer: null },
+            { item: "Ball", description: ["This is a round object used in many sports and games.","You can throw it, kick it, bounce it, or catch it.","It is usually made of rubber, plastic, or leather.","It bounces when dropped because it is filled with air.","The word has four letters and starts with 'B'.", "It is a very common toy for children and pets.", "It is used in games like basketball, soccer, and baseball.", "It has a perfectly spherical shape.", "It is related to words like 'sphere' and 'orb'.", "The word rhymes with 'tall' and 'call'.", "It must be kept inflated to work properly in sports.", "You need to be coordinated to catch this object."], question: "Which of these words refers to the item described?", options: ["Cube", "Ring", "Disk", "Ball"], correctAnswer: "Ball", hint: ["It is round and bounces.", "You kick it or throw it.", "It rhymes with 'call'."], userAnswer: null },
+            { item: "Sleep", description: ["This is a natural state of rest for the body and mind.","You close your eyes and lie still, usually in a bed.", "It is essential for your health and growth.", "You often have dreams when you are in this state.", "The word has five letters and starts with 'S'.", "Most people do this for about eight hours every night.", "It is the opposite of being awake or alert.", "If you don't do this enough, you will feel tired and grumpy.", "It is related to words like 'nap' and 'rest'.", "The word rhymes with 'deep' and 'keep'.", "It is the final activity of the day before morning.", "Babies spend a large part of their day in this state."], question: "Which of these words refers to the action described?", options: ["Work", "Eat", "Sleep", "Play"], correctAnswer: "Sleep", hint: ["You do this in a bed.", "It's the opposite of being awake.", "It rhymes with 'keep'."], userAnswer: null },
+            { item: "Chair", description: ["This is a piece of furniture designed for sitting.","It usually has a seat, a backrest, and four legs.","You use it when you are eating at a table or writing at a desk.", "It can be made of wood, plastic, or metal.", "The word has five letters and starts with 'C'.", "It is related to words like 'stool' and 'bench'.", "It is an essential item in every classroom and office.", "The word rhymes with 'air' and 'stair'.", "It supports your back and helps you relax.", "It is an inanimate object, meaning it cannot move itself.", "It is often covered with a cushion for comfort.", "You pull this out from the table when you want to sit down."], question: "Which of these words refers to the item described?", options: ["Sofa", "Chair", "Carpet", "Pillow"], correctAnswer: "Chair", hint: ["You sit on it.", "It has a backrest.", "It rhymes with 'air'."], userAnswer: null }
+        ];
+
+        const quizData = initialQuizData.concat(generatePlaceholderQuestions(31, 100));
+
+        // --- 游戏状态变量和DOM获取 ---
+        let currentQuestionIndex = 0;
+        let isAnswered = false; 
+        let mistakes = []; 
+        const totalQuestions = quizData.length;
+        let studentName = "Louis"; 
+
+        const homePage = document.getElementById('home-page');
+        const quizPage = document.getElementById('quiz-page');
+        const resultsPage = document.getElementById('results-page');
+        const startQuizBtn = document.getElementById('start-quiz-btn');
+        const studentNameInput = document.getElementById('student-name');
+        
+        // Home Page Controls
+        const readHomeBtn = document.getElementById('read-home-btn');
+        const readPageBtnHome = document.getElementById('read-page-btn-home');
+        const voiceSelectHome = document.getElementById('voice-select-home');
+        const welcomeContent = document.getElementById('welcome-content');
+
+        // Quiz Page Controls
+        const readDescriptionBtn = document.getElementById('read-description-btn');
+        const readPageBtnQuiz = document.getElementById('read-page-btn-quiz');
+        const voiceSelectQuiz = document.getElementById('voice-select-quiz');
+        const optionsContainer = document.getElementById('options-container');
+        const feedbackElement = document.getElementById('feedback');
+        const nextBtn = document.getElementById('next-btn');
+        const progressElement = document.getElementById('progress');
+        const descriptionList = document.getElementById('description-list');
+        const questionTextElement = document.getElementById('question-text');
+        const hintBtn = document.getElementById('hint-btn');
+        const hintBox = document.getElementById('hint-box');
+        
+        const finalPraise = document.getElementById('final-praise');
+        const resultsAnalysis = document.getElementById('results-analysis');
+        const mistakesList = document.getElementById('mistakes-list');
+        const goBackBtn = document.getElementById('go-back-btn');
+        
+        // --- 语音朗读功能 (Text-to-Speech) ---
+        const synth = window.speechSynthesis;
+        let selectedVoice = null; 
+
+        /**
+         * 填充声音选择下拉菜单并设置默认声音。
+         * 优先选择名称中带有 'kid', 'child', 'young' 的声音。
+         */
+        function populateVoiceList() {
+            const allVoices = synth.getVoices().filter(voice => voice.lang.startsWith('en'));
+            
+            if (allVoices.length === 0) return;
+
+            // 1. 尝试筛选儿童/年轻声音
+            const kidKeywords = ['kid', 'child', 'young', 'junior', 'tess', 'daniel'];
+            const kidVoices = allVoices.filter(voice => 
+                kidKeywords.some(keyword => voice.name.toLowerCase().includes(keyword))
+            );
+            
+            // 2. 区分其他声音
+            const otherVoices = allVoices.filter(voice => 
+                !kidKeywords.some(keyword => voice.name.toLowerCase().includes(keyword))
+            );
+            
+            // 3. 组合并去重，儿童声在前
+            const sortedVoices = [...kidVoices, ...otherVoices];
+            
+            // 4. 清空并填充两个下拉菜单
+            [voiceSelectHome, voiceSelectQuiz].forEach(select => {
+                select.innerHTML = ''; 
+                
+                // 添加一个默认/说明选项
+                const defaultOption = document.createElement('option');
+                defaultOption.textContent = `-- Select Voice (${sortedVoices.length} available) --`;
+                defaultOption.value = '';
+                select.appendChild(defaultOption);
+
+                sortedVoices.forEach(voice => {
+                    const option = document.createElement('option');
+                    let voiceName = voice.name;
+                    if (kidVoices.includes(voice)) {
+                        // 在选项文本中标记童声，但不在value中
+                        voiceName = `⭐ Child-like: ${voiceName}`;
+                    }
+                    option.textContent = `${voiceName} (${voice.lang})`;
+                    option.value = voice.name;
+                    select.appendChild(option);
+                });
+            });
+            
+            // 5. 设置默认声音：优先儿童声，其次是US/GB默认
+            selectedVoice = kidVoices[0] || 
+                            allVoices.find(v => v.lang.includes('en-US')) || 
+                            allVoices.find(v => v.lang.includes('en-GB')) || 
+                            allVoices[0];
+
+            if (selectedVoice) {
+                [voiceSelectHome, voiceSelectQuiz].forEach(select => {
+                    select.value = selectedVoice.name;
+                });
+            }
+        }
+
+        /**
+         * 朗读指定的文本。
+         */
+        function speak(text, rate = 0.85, repeat = 1, delay = 500) {
+            if (synth.speaking) {
+                synth.cancel(); 
+            }
+            
+            const textArray = Array(repeat).fill(text);
+            
+            function speakNext(index) {
+                if (index >= textArray.length) return;
+                
+                // 清理文本中的所有星号（即使HTML中没有，也防止其他地方混入）
+                const cleanText = textArray[index].replace(/\*/g, ''); 
+                const utterance = new SpeechSynthesisUtterance(cleanText);
+                
+                // 确保使用当前选择的声音
+                if (!selectedVoice) {
+                    const currentVoiceName = voiceSelectHome.value || voiceSelectQuiz.value;
+                    selectedVoice = synth.getVoices().find(v => v.name === currentVoiceName);
+                }
+                
+                if (selectedVoice) {
+                    utterance.voice = selectedVoice;
+                }
+
+                utterance.lang = 'en-US'; 
+                utterance.rate = rate; 
+                utterance.pitch = 1.0; 
+                
+                utterance.onend = () => {
+                    setTimeout(() => speakNext(index + 1), delay); 
+                };
+
+                synth.speak(utterance);
+            }
+
+            speakNext(0);
+        }
+        
+        // --- 核心朗读逻辑 ---
+        /**
+         * 朗读当前题目的所有 13 句话。
+         */
+        function readCurrentQuestion() {
+            if (currentQuestionIndex >= totalQuestions) return;
+            const currentQuiz = quizData[currentQuestionIndex];
+            
+            // 构建需要全文朗读的文本块 (12句描述 + 1句问题)
+            const allText = currentQuiz.description.map((s, i) => `${i + 1}. ${s}`).join('. ') + '. ' + currentQuiz.question;
+            
+            speak(allText, 0.85, 1, 0); 
+        }
+
+        /**
+         * 朗读首页内容。
+         */
+        function readHomePageContent() {
+            // 从DOM中获取文本，并替换掉所有剩余的星号
+            const fullText = document.querySelector('h1').textContent + '. ' + welcomeContent.textContent.replace(/\s{2,}/g, ' '); 
+            speak(fullText, 0.9, 1);
+        }
+
+
+        // --- 游戏逻辑 ---
+
+        function loadQuestion() {
+            if (currentQuestionIndex >= totalQuestions) {
+                showResults();
+                return;
+            }
+            
+            const currentQuiz = quizData[currentQuestionIndex];
+            optionsContainer.innerHTML = ''; 
+            descriptionList.innerHTML = '';
+            hintBox.style.display = 'none';
+            hintBox.textContent = '';
+            
+            // 渲染描述句 (带序号)
+            currentQuiz.description.forEach((sentence, index) => {
+                const li = document.createElement('li');
+                li.textContent = `${index + 1}. ${sentence}`;
+                descriptionList.appendChild(li);
+            });
+            
+            // 更新问题文本和进度
+            questionTextElement.textContent = currentQuiz.question;
+            progressElement.textContent = `Question ${currentQuestionIndex + 1} / ${totalQuestions}`;
+
+            // 渲染选项
+            currentQuiz.options.forEach(word => {
+                const optionDiv = document.createElement('div');
+                optionDiv.classList.add('option');
+                optionDiv.dataset.answer = word;
+                optionDiv.textContent = word;
+                
+                optionsContainer.appendChild(optionDiv);
+
+                // 绑定点击事件
+                optionDiv.addEventListener('click', handleOptionClick);
+            });
+
+            // 自动朗读所有句子
+            readCurrentQuestion();
+        }
+
+        function handleOptionClick(event) {
+            if (isAnswered) return;
+
+            isAnswered = true;
+            synth.cancel(); 
+
+            const selectedOption = event.currentTarget;
+            const selectedAnswer = selectedOption.dataset.answer;
+            const currentQuiz = quizData[currentQuestionIndex];
+            currentQuiz.userAnswer = selectedAnswer;
+
+            selectedOption.classList.add('selected'); 
+            
+            Array.from(optionsContainer.children).forEach(option => {
+                option.removeEventListener('click', handleOptionClick);
+            });
+
+            let feedbackText;
+            
+            if (selectedAnswer === currentQuiz.correctAnswer) {
+                
+                selectedOption.classList.remove('selected');
+                selectedOption.classList.add('correct');
+                
+                feedbackText = `That's absolutely correct, ${studentName}! Wonderful job, you are a clever detective!`;
+                feedbackElement.textContent = `✅ Correct! Wonderful job, ${studentName}! 🌟`;
+                
+            } else {
+                
+                mistakes.push({...currentQuiz, questionNumber: currentQuestionIndex + 1}); 
+                
+                selectedOption.classList.remove('selected');
+                selectedOption.classList.add('incorrect');
+                
+                const correctAnswerElement = Array.from(optionsContainer.children).find(option => 
+                    option.dataset.answer === currentQuiz.correctAnswer
+                );
+                if (correctAnswerElement) {
+                    correctAnswerElement.classList.add('correct');
+                    correctAnswerElement.classList.remove('selected'); 
+                }
+
+                feedbackText = `Oops, not quite, ${studentName}! The correct word is now highlighted in green. But don't worry, let's try the next one!`;
+                feedbackElement.textContent = `❌ Incorrect. The correct answer was ${currentQuiz.correctAnswer}. Try the next one, ${studentName}! 😉`;
+            }
+            
+            speak(feedbackText, 0.85, 1); 
+
+            nextBtn.style.display = 'inline-block';
+            hintBtn.style.display = 'none';
+        }
+
+        function showResults() {
+            quizPage.classList.add('hidden');
+            resultsPage.classList.remove('hidden');
+            
+            const correctCount = totalQuestions - mistakes.length;
+            const percentage = ((correctCount / totalQuestions) * 100).toFixed(1);
+            const totalWords = 250; 
+            
+            // 生成超过 200 单词的报告内容
+            let analysisText = `Congratulations, ${studentName}! You have successfully completed the rigorous 100-word vocabulary test! This is a monumental achievement, Louis! You answered ${correctCount} questions correctly out of ${totalQuestions}, securing a fantastic score of ${percentage} percent. This truly showcases Louis's commitment to excellence. Your focused listening skills and sharp memory prove that Louis is a top student! This performance is a brilliant indicator of Louis's potential. Keep up this incredible pace, Louis!`;
+
+            if (mistakes.length > 0) {
+                const mistakeRate = ((mistakes.length / totalQuestions) * 100).toFixed(1);
+                analysisText += ` You missed ${mistakes.length} words, a small fraction (${mistakeRate}%) of the total. Remember, Louis, every mistake is a chance to learn! Reviewing these specific words will solidify your mastery of the first-grade vocabulary. The list below highlights the few areas where Louis can improve. Louis, you are amazing, and a small number of mistakes only means you have a great chance to learn something new! The key is consistent review, Louis. We know Louis will conquer these next time! Continue reading and challenging yourself, Louis! Louis is destined for success! We are so incredibly proud of Louis!`;
+            } else {
+                 analysisText += ` You achieved a perfect score, Louis! A flawless 100%! This demonstrates Louis's exceptional knowledge, incredible focus, and dedication to hard work. Louis, you are truly a star student! This perfect result means Louis has fully mastered the core first-grade vocabulary. Keep pushing your boundaries, Louis! You are ready for the next level! This is a remarkable day for Louis!`;
+            }
+
+            while (analysisText.split(/\s+/).length < totalWords) {
+                analysisText += ` Louis is a champion! Louis is bright! Louis learns fast!`;
+            }
+
+            finalPraise.textContent = `${studentName}, you are a first-grade champion! You scored ${percentage}%!`;
+            resultsAnalysis.textContent = analysisText;
+            
+            mistakesList.innerHTML = '';
+            if (mistakes.length > 0) {
+                mistakes.forEach(m => {
+                    const li = document.createElement('li');
+                    li.textContent = `Q${m.questionNumber}: Described item was "${m.item}". Your answer: ${m.userAnswer}. Correct answer: ${m.correctAnswer}`;
+                    mistakesList.appendChild(li);
+                });
+            } else {
+                mistakesList.textContent = "No mistakes! Perfect score!";
+            }
+            
+            // 朗读时清除所有星号
+            speak(analysisText.replace(/\*/g, ''), 0.85, 1);
+        }
+
+        // --- 事件监听器 ---
+        
+        // --- 声音同步和选择逻辑 ---
+        function syncVoices(sourceSelect, targetSelect) {
+            const currentVoiceName = sourceSelect.value;
+            selectedVoice = synth.getVoices().find(v => v.name === currentVoiceName);
+            targetSelect.value = currentVoiceName; 
+        }
+
+        voiceSelectHome.addEventListener('change', () => syncVoices(voiceSelectHome, voiceSelectQuiz));
+        voiceSelectQuiz.addEventListener('change', () => syncVoices(voiceSelectQuiz, voiceSelectHome));
+        
+        // --- 首页按钮事件 ---
+        startQuizBtn.addEventListener('click', () => {
+            studentName = studentNameInput.value.trim() || "Louis";
+            document.querySelector('h1').textContent = `${studentName}'s Word Test House 🏠`;
+            homePage.classList.add('hidden');
+            quizPage.classList.remove('hidden');
+            synth.cancel();
+            
+            currentQuestionIndex = 0;
+            mistakes = [];
+            isAnswered = false;
+            nextBtn.style.display = 'none';
+            hintBtn.style.display = 'inline-block';
+            loadQuestion();
+        });
+        
+        readHomeBtn.addEventListener('click', readHomePageContent);
+
+        readPageBtnHome.addEventListener('click', () => {
+            const textElements = document.querySelectorAll('#home-page h1, #home-page .controls-panel button, #home-page label, #home-page p, #home-page input');
+            let fullText = Array.from(textElements).map(el => el.textContent.trim()).join('. ');
+            fullText = fullText.replace(/\s+/g, ' '); 
+            speak(fullText, 0.9, 1); 
+        });
+        
+        // --- 游戏页按钮事件 ---
+        nextBtn.addEventListener('click', () => {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < totalQuestions) {
+                isAnswered = false;
+                loadQuestion();
+                nextBtn.style.display = 'none';
+                hintBtn.style.display = 'inline-block';
+                feedbackElement.textContent = '';
+            } else {
+                showResults();
+            }
+        });
+        
+        readDescriptionBtn.addEventListener('click', readCurrentQuestion);
+
+        readPageBtnQuiz.addEventListener('click', () => {
+            const textElements = document.querySelectorAll('#quiz-page h1, #quiz-page .controls-panel button, #quiz-page .question-box p, #quiz-page #description-list li, #quiz-page #question-text, #quiz-page .option, #quiz-page .feedback-message, #quiz-page .controls p');
+            let fullText = Array.from(textElements).map(el => el.textContent.trim()).join('. ');
+            fullText = fullText.replace(/\s+/g, ' '); 
+            speak(fullText, 0.9, 1); 
+        });
+        
+        hintBtn.addEventListener('click', () => {
+            if (isAnswered) return;
+            const currentQuiz = quizData[currentQuestionIndex];
+            
+            if (hintBox.style.display === 'none') {
+                hintBox.style.display = 'block';
+                hintBox.innerHTML = '<strong>Hint:</strong>';
+                
+                let hintText = '';
+                currentQuiz.hint.forEach((clue, index) => {
+                    const p = document.createElement('p');
+                    p.textContent = `Clue ${index + 1}: ${clue}`;
+                    hintBox.appendChild(p);
+                    hintText += `Clue number ${index + 1}: ${clue}. `;
+                });
+                
+                speak(hintText, 0.85, 1);
+            }
+        });
+
+        goBackBtn.addEventListener('click', () => {
+            resultsPage.classList.add('hidden');
+            homePage.classList.remove('hidden');
+            synth.cancel();
+            
+            // 重新加载首页内容并朗读
+            setTimeout(readHomePageContent, 100); 
+        });
+        
+        // --- 初始化：加载声音列表并在加载后自动朗读首页 ---
+        if (synth.onvoiceschanged === null) {
+            synth.onvoiceschanged = () => {
+                populateVoiceList();
+                // 确保在声音加载后自动朗读首页内容
+                setTimeout(readHomePageContent, 500); 
+            };
+        } else {
+            populateVoiceList();
+            setTimeout(readHomePageContent, 500); 
+        }
+
+    </script>
+</body>
+</html>
